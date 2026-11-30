@@ -55,7 +55,7 @@ export const PROFILES = Object.freeze({
     reviewMode: 'single',
     reviewRounds: 1,
     maxReviewers: 2,
-    maxWorkers: 2,
+    maxWorkers: 4,
     maxTasks: 4,
   },
   thorough: {
@@ -65,7 +65,7 @@ export const PROFILES = Object.freeze({
     reviewMode: 'panel',
     reviewRounds: 2,
     maxReviewers: 5,
-    maxWorkers: 4,
+    maxWorkers: 6,
     maxTasks: 8,
   },
 });

@@ -58,10 +58,23 @@ test('the single-pass review asks for no subagents; the panel dispatches them', 
   assert.match(reviewSystem({ catalog, task, mode: 'panel' }), /subagent_type/);
 });
 
-test('managers are told how many workers they may run at once', () => {
+test('managers split work across specialists and Task Runners, in parallel waves', () => {
   const org = loadTemplate('startup');
-  const text = managerSystem({ org, catalog: loadCatalog(), dept: org.departments[0], maxWorkers: 2 });
-  assert.match(text, /at most 2 worker\(s\) at once/);
+  const dept = org.departments.find((d) => !d.workers.includes('micro'));
+  const text = managerSystem({ org, catalog: loadCatalog(), dept, maxWorkers: 4 });
+  assert.match(text, /You are a dispatcher/);
+  assert.match(text, /at most 4 at once/);
+  assert.match(text, /- Task Runner → subagent_type: `[^`]*co-micro`/, 'every department can hand pieces to Task Runners');
+  assert.equal((text.match(/Task Runner →/g) || []).length, 1, 'listed once');
+});
+
+test('the Task Runner runs on the small model', async () => {
+  const fs = await import('node:fs');
+  const path = await import('node:path');
+  const { PLUGIN_DIR } = await import('../src/config.js');
+  const agent = fs.readFileSync(path.join(PLUGIN_DIR, 'agents', 'co-micro.md'), 'utf8');
+  assert.match(agent, /^model: haiku$/m);
+  assert.match(agent, /^name: co-micro$/m);
 });
 
 test('the usage-limit message is recognised, with its reset time; ordinary work about rate limits is not', () => {

@@ -3,6 +3,20 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.6.0] - 2026-11-29
+
+### Added
+- **Task Runners.** A new `co-micro` agent on Haiku does one small, well-defined job (find, extract, summarise one
+  source, test one function, draft one item), reading only what its brief names. Every department can use it.
+  Measured: three Task Runners counting lines in parallel cost $0.006 in total and finished in 8 seconds.
+
+### Changed
+- **Managers dispatch instead of doing everything.** Each task is split into small independent pieces (usually 3–6),
+  judgement-heavy pieces go to specialists and mechanical ones to Task Runners, and independent pieces launch
+  together in parallel waves. Worker agents run inside their manager's process, so this adds speed without adding
+  Claude processes or much RAM; the process cap is unchanged.
+- Parallel workers per manager: lean 4 (was 2), thorough 6 (was 4).
+
 ## [0.5.0] - 2026-11-26
 
 ### Added
@@ -121,6 +135,7 @@ The whole company now ships in the plugin: install once and `/hq init`, `/hq run
 - Status row above the prompt with Open and Hide buttons.
 - `/hq`, `/hq run`, `/hq init`, `/hq stop` and `/hq status` commands.
 
+[0.6.0]: https://github.com/aadu2324/company-hq/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/aadu2324/company-hq/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/aadu2324/company-hq/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/aadu2324/company-hq/compare/v0.3.0...v0.3.1

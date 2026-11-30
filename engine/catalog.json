@@ -15,6 +15,8 @@
                            "charter": "Breaks the change into ordered, testable steps, naming the files, interfaces and risks for each." },
     "architect":         { "title": "Architect",              "agent": ["ecc:architect", "co-cto"], "kind": "worker",
                            "charter": "Designs the structure of the change: components, data flow, interfaces and trade-offs, fitted to the existing codebase." },
+    "micro":             { "title": "Task Runner",            "agent": ["co-micro"],           "kind": "worker",
+                           "charter": "Does one small, well-defined job fast and cheaply (search, extract, summarise one source, test one function, draft one item), reading only what the brief names." },
     "builder":           { "title": "Software Engineer",      "agent": ["general-purpose"],    "kind": "worker",
                            "charter": "Implements the assigned change end to end in the project's existing style, runs the tests, and reports exactly what changed." },
     "tdd":               { "title": "Test Engineer",          "agent": ["ecc:tdd-guide"],      "kind": "worker",

@@ -10,9 +10,9 @@ off, while you watch the whole org chart work live beside the chat.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-d97757.svg)](LICENSE)
 [![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-1c1917.svg)](https://docs.claude.com/en/docs/claude-code)
-[![Version](https://img.shields.io/badge/version-0.5.0-78c88c.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.6.0-78c88c.svg)](CHANGELOG.md)
 [![Node](https://img.shields.io/badge/node-%E2%89%A520-78c88c.svg)](https://nodejs.org)
-[![Agents](https://img.shields.io/badge/role%20agents-22-d97757.svg)](agents)
+[![Agents](https://img.shields.io/badge/role%20agents-23-d97757.svg)](agents)
 
 [Install](#install) · [What you see](#what-you-see) · [Usage and speed](#usage-and-speed) · [Quick start](#quick-start) · [How a run works](#how-a-run-works) · [Teams](#teams) · [Configuration](#configuration) · [FAQ](#faq)
 
@@ -152,8 +152,10 @@ flowchart LR
 
 1. **CEO** (read-only) turns the request into a few tasks (at most 4 in the lean profile, 8 in thorough), one
    department each, with real dependencies and reviewers per task. Anything ambiguous becomes a question.
-2. **Departments** run in dependency order, two at a time by default. Each task is one manager process that does
-   small work itself and delegates the rest to its workers as subagents.
+2. **Departments** run in dependency order, two at a time by default. Each task is one manager process that
+   splits the work into small pieces and dispatches them in parallel: judgement-heavy pieces to specialists,
+   mechanical ones to **Task Runners** (a fast, low-cost Haiku agent). Workers run inside the manager's process,
+   so a dozen small agents cost about the same memory as one.
 3. **Review** for each task approves it or sends it back with specific fixes (one round in lean, two in thorough).
 4. **Board** signs off on the whole run and writes the report.
 
@@ -242,11 +244,11 @@ The org designer starts from the closest template and adapts it to the repositor
 validated before it is saved. If tailoring fails, the template is used as is.
 
 <details>
-<summary>The 22 bundled role agents</summary>
+<summary>The 23 bundled role agents</summary>
 
 | Leadership | Workers | Reviewers |
 |---|---|---|
-| `co-board` · `co-ceo` · `co-cto` · `co-org-designer` | `co-product-manager` · `co-market-analyst` · `co-finance-analyst` · `co-copywriter` · `co-landing-page-dev` · `co-outreach-writer` · `co-media-manager` · `co-gap-analyst` · `co-literature-scout` · `co-theorist` · `co-methodologist` · `co-experimentalist` · `co-data-analyst` · `co-paper-writer` | `co-qa-reviewer` · `co-peer-reviewer` · `co-proof-verifier` · `co-legal-counsel` |
+| `co-board` · `co-ceo` · `co-cto` · `co-org-designer` | `co-micro` (Task Runner, Haiku) · `co-product-manager` · `co-market-analyst` · `co-finance-analyst` · `co-copywriter` · `co-landing-page-dev` · `co-outreach-writer` · `co-media-manager` · `co-gap-analyst` · `co-literature-scout` · `co-theorist` · `co-methodologist` · `co-experimentalist` · `co-data-analyst` · `co-paper-writer` | `co-qa-reviewer` · `co-peer-reviewer` · `co-proof-verifier` · `co-legal-counsel` |
 
 They install as `company-hq:co-<name>` and can be used directly in any chat too.
 </details>

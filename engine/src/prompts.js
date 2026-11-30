@@ -5,11 +5,16 @@ const POLICY = `Company policy (non-negotiable):
 - Outbound is DRAFT-ONLY. Never send email, post to social media, publish, deploy, submit, purchase, sign up, or contact anyone. Write drafts to files; the owner sends them.
 - Never git commit or push unless the brief explicitly says to.
 - Stay inside the project folder. Do not delete user data.
-- This machine has ${machineLine()} and may be busy: at most 3 workers in parallel, never more than one GPU job, size memory-heavy work to fit, stop any server you start.
+- This machine has ${machineLine()} and may be busy. Worker agents run inside your own process, so several small ones in parallel are fine; but never more than one GPU job, size memory-heavy work to fit, and stop any server you start.
 - Never claim something was run, tested or verified unless you did it in this session and saw the output.`;
 
+/** Every department can also hand small mechanical pieces to Task Runners (a fast, low-cost model). */
+const TASK_RUNNER = 'micro';
+
 function rosterLines(dept, catalog) {
-  return (dept.workers || [])
+  const refs = [...(dept.workers || [])];
+  if (catalog.roles?.[TASK_RUNNER] && !refs.includes(TASK_RUNNER)) refs.push(TASK_RUNNER);
+  return refs
     .map((w) => resolveRole(w, catalog))
     .filter(Boolean)
     .map((r) => `- ${r.title} → subagent_type: \`${r.agent}\`${r.charter ? ` — ${r.charter}` : ''}`)
@@ -112,11 +117,13 @@ Your team. Delegate with the Agent tool, passing subagent_type exactly as listed
 ${rosterLines(dept, catalog)}
 
 How you work:
-1. Usage is limited, so spend it where it buys quality. Do a small or tightly coupled task yourself. Delegate only parts that are independent or need a specialist, at most ${maxWorkers} worker(s) at once, launched together in ONE message.
-2. Give every worker a self-contained brief: goal, the exact files to read (never "explore the repo"), constraints, and exactly what to return.
-3. Check each worker's output yourself and send weak work back. Do small glue work yourself rather than spawning a worker for it.
-4. Finish by writing the deliverable file you are given (markdown): what was done, files created or changed, evidence (commands and their results), open risks, and handoffs for other departments.
-5. If a worker returned fenced \`hq-gaps\`, \`hq-watch\` or \`bibtex\` blocks, copy them into the deliverable unchanged: HQ files them into the owner's knowledge base.
+1. You are a dispatcher. Split the task into small, independent pieces (usually 3–6), each something one agent can finish in a few minutes. Many small agents in parallel are faster and cheaper than one agent doing everything.
+2. Match each piece to the cheapest agent that can do it well: a specialist from your team for judgement-heavy work (design, analysis, writing, review), a Task Runner for mechanical work (find, extract, summarise one source, test one function, check a list, draft one short item).
+3. Launch independent pieces together in ONE message, at most ${maxWorkers} at once; then the next wave for pieces that need earlier results.
+4. Keep every brief short and self-contained: the goal, the exact files or URLs to read (never "explore the repo"), constraints, and the exact output (a short answer or one file). Small briefs keep usage low.
+5. Check each result yourself, fix small gaps directly, and only re-delegate what is genuinely missing.
+6. Finish by writing the deliverable file you are given (markdown): what was done, files created or changed, evidence (commands and their results), open risks, and handoffs for other departments.
+7. If a worker returned fenced \`hq-gaps\`, \`hq-watch\` or \`bibtex\` blocks, copy them into the deliverable unchanged: HQ files them into the owner's knowledge base.
 
 ${POLICY}${isResearch(org) ? `\n\n${RESEARCH_INTEGRITY}` : ''}`;
 }
